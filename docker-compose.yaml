@@ -1,0 +1,39 @@
+services:
+  backend: 
+    build: 
+      context: sample-restful-jpa
+      dockerfile: dev.Dockerfile
+    container_name: backend-cont
+    image: lyvanna544/fullstack-demo-backend:v1.0.0
+    networks:
+      - fullstack-net
+    depends_on:
+      - postgres
+    # ports:
+    #   - ":8080"
+  frontend: 
+    build: 
+      context: sample-product-reactapp
+    container_name: frontend-cont 
+    image: lyvanna544/fullstack-demo-frontend:v1.0.0
+    ports:
+      - 3005:80
+    depends_on:
+      - backend
+  postgres: 
+    image: postgres:latest
+    container_name: postgres_cont 
+    environment: 
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes: 
+      - postgres-data:/var/lib/postgresql
+    networks:
+      - fullstack-net
+volumes:
+  postgres-data: 
+networks: 
+  fullstack-net: 
+    name: fullstack-net
+    driver: bridge 
